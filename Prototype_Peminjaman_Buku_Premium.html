@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b5d">
+  <title>Sistem Peminjaman Buku | Perpustakaan Cakrawala</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+    :root{
+      --ink:#172b3a;--navy:#102b3d;--navy-2:#193e52;--gold:#c7a66a;
+      --paper:#f6f3ed;--white:#fffefa;--muted:#71808a;--line:#e8e2d8;
+      --green:#287454;--red:#a8463f;--shadow:0 28px 80px rgba(22,39,50,.12);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:38px 20px;background:
+      radial-gradient(ellipse at 12% 8%,rgba(199,166,106,.13),transparent 32%),
+      linear-gradient(135deg,#f3f0e9 0%,#f8f7f3 52%,#e9eef0 100%);
+      color:var(--ink);font-family:'DM Sans',Arial,sans-serif;line-height:1.6}
+    button,input{font:inherit}
+    .app{width:min(1040px,100%);margin:0 auto;background:var(--white);border:1px solid rgba(255,255,255,.8);
+      border-radius:24px;overflow:hidden;box-shadow:var(--shadow)}
+    header{position:relative;isolation:isolate;padding:38px 52px 42px;color:#fff;
+      background:linear-gradient(112deg,#102b3d 0%,#173e53 66%,#20536a 100%);overflow:hidden}
+    header:before{content:"";position:absolute;z-index:-1;width:340px;height:340px;border:1px solid rgba(199,166,106,.25);
+      border-radius:50%;right:-90px;top:-190px;box-shadow:0 0 0 26px rgba(199,166,106,.035),0 0 0 54px rgba(199,166,106,.025)}
+    header:after{content:"";position:absolute;z-index:-1;width:170px;height:170px;border:1px solid rgba(199,166,106,.2);
+      border-radius:50%;right:115px;bottom:-130px}
+    .brandline{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+    .brandmark{width:38px;height:38px;border:1px solid rgba(199,166,106,.75);border-radius:11px;
+      display:grid;place-items:center;color:var(--gold);font-family:'Playfair Display',serif;font-size:21px}
+    .eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#d8c39d;font-weight:700}
+    h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(30px,4vw,43px);font-weight:600;letter-spacing:-.025em;margin:0;line-height:1.15}
+    header p{margin:10px 0 0;color:#d7e1e5;font-size:14px;letter-spacing:.015em}
+    .header-meta{position:absolute;right:52px;bottom:43px;color:#d4e0e3;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+    .progress{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:20px 52px;background:#fcfbf8;border-bottom:1px solid var(--line)}
+    .step{position:relative;border:0;background:transparent;color:#9aa3a5;padding:10px 8px;font-size:12px;font-weight:700;letter-spacing:.045em;cursor:pointer;transition:.2s}
+    .step:before{content:"";display:block;width:25px;height:25px;margin:0 auto 8px;border:1px solid #d9d8d1;border-radius:50%;
+      background:#fffefa;color:#8d9698;line-height:23px;font-size:11px}
+    .step[data-step="input"]:before{content:"01"}.step[data-step="review"]:before{content:"02"}
+    .step[data-step="success"]:before{content:"03"}.step[data-step="fail"]:before{content:"04"}
+    .step:after{content:"";position:absolute;height:1px;background:#e5e0d7;left:calc(50% + 22px);right:calc(-50% + 22px);top:22px}
+    .step:last-child:after{display:none}
+    .step[aria-current="step"]{color:var(--navy)}
+    .step[aria-current="step"]:before{background:var(--navy);border-color:var(--navy);color:#f2d9a8;box-shadow:0 0 0 4px rgba(16,43,61,.08)}
+    .step:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid rgba(199,166,106,.65);outline-offset:3px}
+    main{padding:48px 64px 54px;min-height:430px}
+    .screen{display:none;animation:rise .35s ease both}.screen.active{display:block}
+    @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .section-kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#a4844f;font-weight:700;margin-bottom:9px}
+    h2{font-family:'Playfair Display',Georgia,serif;font-size:29px;font-weight:600;letter-spacing:-.02em;margin:0 0 7px;color:var(--navy)}
+    .lead{color:var(--muted);margin:0 0 30px;font-size:14px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .field{padding:20px;border:1px solid var(--line);border-radius:15px;background:#fff}
+    .field label{display:block;font-size:12px;letter-spacing:.04em;font-weight:700;margin-bottom:10px;color:#354b58}
+    .field input{width:100%;border:1px solid #dcded9;border-radius:9px;padding:13px 14px;background:#fbfaf7;color:var(--ink);font-size:15px;transition:.2s}
+    .field input:focus{border-color:#b99a64;background:#fff;outline:3px solid rgba(199,166,106,.14)}
+    .hint{font-size:11px;color:#879196;margin-top:9px;line-height:1.5}
+    .info{background:#f7f5ef;border:1px solid #ebe4d6;padding:19px 21px;border-radius:13px;margin:22px 0;color:#59666b;font-size:13px}
+    .info strong{color:var(--navy)}
+    .info:before{content:"i";display:inline-grid;place-items:center;width:20px;height:20px;margin-right:9px;border-radius:50%;
+      background:#e9dfcc;color:#8a6b3d;font-family:Georgia,serif;font-weight:bold}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}
+    .btn{border:1px solid #d9d8d1;background:transparent;color:var(--navy);padding:12px 20px;border-radius:9px;
+      font-size:12px;letter-spacing:.035em;font-weight:700;cursor:pointer;transition:transform .2s,background .2s,border .2s}
+    .btn:hover{transform:translateY(-1px);border-color:#b9a477;background:#f8f5ee}
+    .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+    .btn.primary:hover{background:#1c465c;border-color:#1c465c;box-shadow:0 7px 18px rgba(16,43,61,.16)}
+    .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .result{padding:30px;border-radius:16px;border:1px solid var(--line);background:#fbfaf7}
+    .result.good{background:#f1f7f2;border-color:#c8ddce}.result.bad{background:#fbf2ef;border-color:#e8c9c1}
+    .status{font-family:'Playfair Display',Georgia,serif;font-size:27px;font-weight:600;margin:0 0 8px}
+    .good .status{color:var(--green)}.bad .status{color:var(--red)}
+    .result>p:not(.status){font-size:13px;color:#65716f}
+    .data{display:grid;grid-template-columns:170px 1fr;gap:11px 18px;margin:23px 0 0;padding-top:20px;border-top:1px solid rgba(90,110,105,.15);font-size:13px}
+    .data dt{color:#7d898b}.data dd{margin:0;font-weight:700;color:#263d49;overflow-wrap:anywhere}
+    .notice{font-size:12px;color:var(--red);margin-top:15px;min-height:18px}
+    footer{border-top:1px solid var(--line);padding:18px 52px;color:#929b9b;font-size:10px;letter-spacing:.04em;
+      display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fcfbf8}
+    @media(max-width:700px){
+      body{padding:12px}.app{border-radius:17px}header{padding:27px 25px 32px}.brandline{margin-bottom:19px}
+      .header-meta{position:static;margin-top:22px;font-size:9px}.progress{padding:15px 10px}
+      .step{font-size:10px;padding:8px 2px}.step:after{left:calc(50% + 18px);right:calc(-50% + 18px)}
+      main{padding:32px 23px;min-height:0}.grid{grid-template-columns:1fr;gap:12px}
+      h2{font-size:25px}.field{padding:16px}.data{grid-template-columns:1fr;gap:3px}
+      .data dd{margin-bottom:8px}footer{padding:16px 22px;flex-direction:column;gap:4px}
+    }
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brandline">
+      <div class="brandmark" aria-hidden="true">C</div>
+      <div class="eyebrow">Perpustakaan · Ruang Pengetahuan</div>
+    </div>
+    <h1>Perpustakaan Cakrawala</h1>
+    <p>Sistem Peminjaman Buku — satu permintaan untuk satu buku</p>
+    <div class="header-meta">Prototype interaktif&nbsp; · &nbsp;Data simulasi</div>
+  </header>
+  <nav class="progress" aria-label="Tahapan peminjaman">
+    <button class="step" data-step="input" aria-current="step">1. Input</button>
+    <button class="step" data-step="review">2. Review</button>
+    <button class="step" data-step="success">3. Sukses</button>
+    <button class="step" data-step="fail">4. Gagal</button>
+  </nav>
+  <main>
+    <section id="input" class="screen active" aria-labelledby="input-title">
+      <div class="section-kicker">Layanan Peminjaman</div>
+      <h2 id="input-title">Form Peminjaman Buku</h2>
+      <p class="lead">Masukkan ID anggota dan kode buku yang akan dipinjam.</p>
+      <div class="grid">
+        <div class="field">
+          <label for="member">ID Anggota</label>
+          <input id="member" name="member" value="A001" autocomplete="off" placeholder="Contoh: A001">
+          <div class="hint">Gunakan A001 untuk anggota aktif atau A999 untuk simulasi anggota tidak valid.</div>
+        </div>
+        <div class="field">
+          <label for="book">Kode Buku</label>
+          <input id="book" name="book" value="BK001" autocomplete="off" placeholder="Contoh: BK001">
+          <div class="hint">BK001 tersedia; BK002 sedang dipinjam.</div>
+        </div>
+      </div>
+      <div class="info"><strong>Aturan sistem:</strong> transaksi hanya dicatat jika anggota valid dan buku tersedia. Jika salah satu pemeriksaan gagal, transaksi tidak disimpan.</div>
+      <div class="actions"><button class="btn primary" id="checkBtn">Periksa Permintaan</button></div>
+      <p class="notice" id="inputError" role="alert"></p>
+    </section>
+
+    <section id="review" class="screen" aria-labelledby="review-title">
+      <div class="section-kicker">Tahap Verifikasi</div>
+      <h2 id="review-title">Review Permintaan</h2>
+      <p class="lead">Periksa kembali data sebelum mengonfirmasi peminjaman.</p>
+      <div class="info">
+        <dl class="data">
+          <dt>ID Anggota</dt><dd id="reviewMember">A001</dd>
+          <dt>Kode Buku</dt><dd id="reviewBook">BK001</dd>
+          <dt>Status anggota</dt><dd id="reviewMemberStatus">Aktif</dd>
+          <dt>Status buku</dt><dd id="reviewBookStatus">Tersedia</dd>
+        </dl>
+      </div>
+      <div class="actions">
+        <button class="btn" id="backBtn">Ubah Data</button>
+        <button class="btn primary" id="confirmBtn">Konfirmasi Peminjaman</button>
+      </div>
+    </section>
+
+    <section id="success" class="screen" aria-labelledby="success-title">
+      <div class="result good">
+        <p class="status" id="success-title">✓ Peminjaman Berhasil</p>
+        <p>Seluruh validasi berhasil. Transaksi simulasi telah dicatat.</p>
+        <dl class="data">
+          <dt>Nomor transaksi</dt><dd id="transaction">TRX-2026-001</dd>
+          <dt>ID Anggota</dt><dd id="successMember">A001</dd>
+          <dt>Kode Buku</dt><dd id="successBook">BK001</dd>
+          <dt>Status</dt><dd>Tercatat (simulasi)</dd>
+        </dl>
+      </div>
+      <div class="actions"><button class="btn primary" id="newBtn">Buat Permintaan Baru</button></div>
+    </section>
+
+    <section id="fail" class="screen" aria-labelledby="fail-title">
+      <div class="result bad">
+        <p class="status" id="fail-title">✕ Peminjaman Gagal</p>
+        <p id="failReason" role="alert">Data tidak dapat diproses.</p>
+        <p><strong>Transaksi tidak disimpan.</strong></p>
+      </div>
+      <div class="actions"><button class="btn primary" id="retryBtn">Periksa Data Kembali</button></div>
+    </section>
+  </main>
+  <footer><span>PROTOTIPE AKADEMIK · SISTEM INFORMASI</span><span>Perpustakaan Cakrawala · Versi demonstrasi</span></footer>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let request = { member: "A001", book: "BK001" };
+  const screens = ["input", "review", "success", "fail"];
+
+  function show(id) {
+    screens.forEach(name => $(name).classList.toggle("active", name === id));
+    document.querySelectorAll(".step").forEach(btn => {
+      if (btn.dataset.step === id) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
+    });
+  }
+  function validate(data) {
+    if (data.member !== "A001") {
+      return { ok: false, reason: data.member === "A999" ? "Data anggota A999 tidak valid atau tidak terdaftar." : "ID anggota tidak ditemukan pada data simulasi." };
+    }
+    if (data.book !== "BK001") {
+      return { ok: false, reason: data.book === "BK002" ? "Buku BK002 sedang dipinjam sehingga tidak tersedia." : "Kode buku tidak ditemukan pada data simulasi." };
+    }
+    return { ok: true, reason: "" };
+  }
+  function goFail(message) {
+    $("failReason").textContent = message + " Transaksi tidak disimpan.";
+    show("fail");
+  }
+  $("checkBtn").addEventListener("click", () => {
+    const member = $("member").value.trim().toUpperCase();
+    const book = $("book").value.trim().toUpperCase();
+    $("inputError").textContent = "";
+    if (!member || !book) {
+      $("inputError").textContent = "ID anggota dan kode buku wajib diisi.";
+      return;
+    }
+    request = { member, book };
+    $("reviewMember").textContent = member;
+    $("reviewBook").textContent = book;
+    const result = validate(request);
+    $("reviewMemberStatus").textContent = member === "A001" ? "Aktif" : "Tidak valid";
+    $("reviewBookStatus").textContent = book === "BK001" ? "Tersedia" : book === "BK002" ? "Dipinjam" : "Tidak ditemukan";
+    $("confirmBtn").disabled = !result.ok;
+    $("confirmBtn").textContent = result.ok ? "Konfirmasi Peminjaman" : "Tidak dapat dikonfirmasi";
+    show("review");
+    if (!result.ok) {
+      // Review tetap ditampilkan agar pengguna melihat data dan alasan saat mencoba konfirmasi.
+      $("confirmBtn").disabled = false;
+      $("confirmBtn").textContent = "Lanjutkan untuk melihat hasil";
+    }
+  });
+  $("backBtn").addEventListener("click", () => show("input"));
+  $("confirmBtn").addEventListener("click", () => {
+    const result = validate(request);
+    if (!result.ok) { goFail(result.reason); return; }
+    $("successMember").textContent = request.member;
+    $("successBook").textContent = request.book;
+    $("transaction").textContent = "TRX-2026-001";
+    show("success");
+  });
+  $("newBtn").addEventListener("click", () => {
+    $("member").value = "A001"; $("book").value = "BK001"; $("inputError").textContent = "";
+    request = { member: "A001", book: "BK001" }; show("input");
+  });
+  $("retryBtn").addEventListener("click", () => show("input"));
+  document.querySelectorAll(".step").forEach(btn => btn.addEventListener("click", () => {
+    const target = btn.dataset.step;
+    if (target === "input") show("input");
+    else if (target === "review" && request.member && request.book) show("review");
+    else if (target === "success") {
+      const result = validate(request);
+      if (result.ok) { $("successMember").textContent=request.member; $("successBook").textContent=request.book; show("success"); }
+      else goFail("Belum ada permintaan valid yang berhasil dikonfirmasi.");
+    } else if (target === "fail") goFail("Jalur gagal dapat diuji dengan ID A999 atau kode buku BK002.");
+  }));
+})();
+</script>
+</body>
+</html>
